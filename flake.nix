@@ -30,10 +30,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Synchro des liseuses avec Readeck (hosts/srv-1/services/reader-hub.nix).
-    # TODO: la branche de tâche n'est là que tant que la pile de PR de reader-hub n'est pas
-    # fusionnée ; passer à `github:Crocmagnon/reader-hub` avant de fusionner cette PR.
     reader-hub = {
-      url = "github:Crocmagnon/reader-hub/slice1/task-7b-e2e";
+      url = "github:Crocmagnon/reader-hub";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Serveur KOSync (hosts/srv-1/services/kosync.nix). Épinglé sur une version : seul son
