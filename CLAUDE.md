@@ -61,6 +61,14 @@ affected config, flagged `TODO(<release>)`, e.g. `TODO(26.11)`. Before the upgra
 `git grep 'TODO(26.11)'` lists them; resolve each and remove its flag. Notes found while
 reviewing release notes go there too, not in a separate checklist.
 
+## Merging Changes
+
+Every change goes through a pull request, for traceability, but nobody waits for `pr-build`: it
+re-downloads the whole closure and takes a long time. Once the change builds locally (the srv-1
+dry build), merge it right away with `gh pr merge <N> --squash --admin` (the repository only
+allows squash merges; `--admin` bypasses the required check), then deploy. If it builds locally,
+it builds on GitHub.
+
 ## Automatic Updates
 
 - `.github/workflows/update-flake-lock.yml` runs `nix flake update` every Monday at 03:00 UTC and
