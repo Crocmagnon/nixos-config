@@ -33,4 +33,6 @@ in
   "authelia-users.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "caddy-transmission-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "caddy-opds-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Readeck API token (bookmarks read and write) for reader-hub; raw token, not an env file.
+  "reader-hub-readeck-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
 }

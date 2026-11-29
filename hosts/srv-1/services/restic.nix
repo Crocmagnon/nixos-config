@@ -16,6 +16,11 @@ let
     "calibre-web.service"
     # KOSync (SQLite)
     "crosspoint-sync.service"
+    # reader-hub (SQLite) : le timer aussi, sinon son prochain déclenchement démarrerait
+    # reader-hub-poll, en conflit avec ce job, et arrêterait la sauvegarde.
+    "reader-hub.service"
+    "reader-hub-poll.service"
+    "reader-hub-poll.timer"
   ];
 in
 {

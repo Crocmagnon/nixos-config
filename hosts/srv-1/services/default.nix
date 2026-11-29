@@ -17,6 +17,7 @@
     ./stirling-pdf.nix
     ./calibre-web.nix
     ./kosync.nix
+    ./reader-hub.nix
     ./esphome.nix
     ./recettes-cabas.nix
     # ./ftp.nix

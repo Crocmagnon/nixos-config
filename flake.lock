@@ -199,6 +199,26 @@
         "type": "github"
       }
     },
+    "reader-hub": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795942414,
+        "narHash": "sha256-nmtvcBQIlaNrYQ20AH6naFtHcu8OFe5/X7Rq59AZEj4=",
+        "owner": "Crocmagnon",
+        "repo": "reader-hub",
+        "rev": "bfa7caace21ec0ee1a93ca32752d3c429d4b3526",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Crocmagnon",
+        "repo": "reader-hub",
+        "type": "github"
+      }
+    },
     "readlist-tagger": {
       "inputs": {
         "nixpkgs": [
@@ -230,6 +250,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "reader-hub": "reader-hub",
         "readlist-tagger": "readlist-tagger"
       }
     }

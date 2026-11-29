@@ -29,6 +29,11 @@
       url = "github:Crocmagnon/readlist-tagger";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Synchro des liseuses avec Readeck (hosts/srv-1/services/reader-hub.nix).
+    reader-hub = {
+      url = "github:Crocmagnon/reader-hub";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Serveur KOSync (hosts/srv-1/services/kosync.nix). Épinglé sur une version : seul son
     # nix/package.nix sert, construit avec notre nixpkgs. Monter le tag à la main.
     crosspoint-sync = {
@@ -50,6 +55,7 @@
       home-manager,
       downloader,
       readlist-tagger,
+      reader-hub,
       nix-index-database,
       ...
     }@inputs:
@@ -86,6 +92,7 @@
           extraOverlays = [
             (import ./overlays/playwright-downloader.nix { inherit downloader; })
             (import ./overlays/readlist-tagger.nix { inherit readlist-tagger; })
+            (import ./overlays/reader-hub.nix { inherit reader-hub; })
           ];
         };
       };
