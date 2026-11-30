@@ -16,6 +16,7 @@
     ./galene.nix
     ./stirling-pdf.nix
     ./calibre-web.nix
+    ./bookorbit.nix
     ./kosync.nix
     ./reader-hub.nix
     ./esphome.nix

@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet). Derrière le portail (`import sso`) : calibre-web, stirling,
+# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet). Derrière le portail (`import sso`) : calibre-web, stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
 #   puis déployer : Authelia redémarre seul (restartTriggers ci-dessous).
@@ -188,6 +188,26 @@ in
             require_pkce = true;
             pkce_challenge_method = "S256";
             token_endpoint_auth_method = "client_secret_basic";
+          }
+          {
+            # BookOrbit (tailnet seulement) ; secret : bookorbit-oidc-client-secret.age, saisi dans
+            # le fournisseur OIDC de BookOrbit (en base). BookOrbit envoie le secret dans le corps
+            # de la requête (client_secret_post) et relie la connexion au compte local du même nom
+            # (preferred_username).
+            client_id = "bookorbit";
+            client_name = "BookOrbit";
+            client_secret = "$pbkdf2-sha512$310000$SNT5U3Cz3Mkh/NcAjZ3avA$Q0HnsI6X7HrZfZL3.gS13kBL0ThUG6GNFUii5CTo19TKtOnO.KHbhoKIMDX7JMJQeScBAgaxaOQ1RUxt/xkBYQ";
+            authorization_policy = "admins_et_famille";
+            consent_mode = "implicit";
+            redirect_uris = [ "https://bookorbit.srv-1.augendre.info/oauth2-callback" ];
+            scopes = [
+              "openid"
+              "email"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "client_secret_post";
           }
         ];
       };
