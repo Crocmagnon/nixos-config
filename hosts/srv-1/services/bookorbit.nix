@@ -6,7 +6,7 @@
 # - Base PostgreSQL locale créée par le module (seul PostgreSQL de srv-1 : Readeck et Miniflux sont
 #   chez OVH, Paperless est en SQLite). Sauvegarde : dump quotidien (postgresqlBackup, 01:15) dans
 #   /var/backup/postgresql, que restic emporte avec /var/lib/bookorbit (restic.nix).
-# - Secrets : bookorbit-env.age (JWT_SECRET, SETUP_BOOTSTRAP_TOKEN). Connexion par Authelia (client
+# - Secrets : bookorbit-env.age (JWT_SECRET, SETUP_BOOTSTRAP_TOKEN, BOOK_REQUEST_ENCRYPTION_KEY). Connexion par Authelia (client
 #   OIDC `bookorbit` dans authelia.nix) : le fournisseur se règle dans l'UI d'administration de
 #   BookOrbit (en base), avec le secret de bookorbit-oidc-client-secret.age. Un login OIDC est relié
 #   au compte local de même nom (« allow local linking ») ; pas de création automatique de compte.
@@ -16,7 +16,8 @@
 # - /var/lib/bookorbit/migration-import : racine autorisée de l'import « Calibre-Web Automated »
 #   (copies de app.db et metadata.db de calibre-web). Ne sert qu'à l'import initial.
 #
-# calibre-web reste en service tant que les liseuses lisent son OPDS (calibre-web.nix).
+# calibre-web est retiré (30/11/2026) : ses données restent dans /var/lib/calibre-web, sauvegardées
+# par restic. Pas d'OPDS pour les liseuses pour l'instant (décision de Gabriel).
 {
   config,
   inputs,

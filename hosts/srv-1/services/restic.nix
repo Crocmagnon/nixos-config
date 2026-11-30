@@ -12,8 +12,6 @@ let
     "sonarr.service"
     "radarr.service"
     "transmission.service"
-    # Calibre
-    "calibre-web.service"
     # KOSync (SQLite)
     "crosspoint-sync.service"
     # reader-hub (SQLite) : le timer aussi, sinon son prochain déclenchement démarrerait
@@ -43,7 +41,8 @@ in
         "/var/lib/private"
         "/var/lib/transmission"
         "/var/lib/jellyfin"
-        # Bibliothèque Calibre de référence (livres + metadata.db) et app.db de calibre-web.
+        # Ancienne bibliothèque calibre-web (service retiré le 30/11/2026, remplacé par BookOrbit) :
+        # données gardées et sauvegardées tant que Gabriel n'a pas décidé de les supprimer.
         "/var/lib/calibre-web"
         "/var/lib/authelia-main"
         # BookOrbit : données (APP_DATA_PATH), copie de la bibliothèque, et dump de sa base
