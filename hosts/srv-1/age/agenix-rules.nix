@@ -37,4 +37,6 @@ in
   "reader-hub-readeck-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Miniflux API key (full access: Miniflux has no read-only keys) for reader-hub; raw token.
   "reader-hub-miniflux-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Secret of the reader-hub OIDC client in Authelia (web UI); raw value, its digest is in authelia.nix.
+  "reader-hub-oidc-client-secret.age".publicKeys = allUsers ++ [ systems.srv-1 ];
 }

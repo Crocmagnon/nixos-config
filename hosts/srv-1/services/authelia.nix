@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless. Derrière le portail (`import sso`) : calibre-web, stirling,
+# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet). Derrière le portail (`import sso`) : calibre-web, stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
 #   puis déployer : Authelia redémarre seul (restartTriggers ci-dessous).
@@ -170,6 +170,23 @@ in
               "email"
               "profile"
             ];
+            token_endpoint_auth_method = "client_secret_basic";
+          }
+          {
+            # UI web de reader-hub (tailnet seulement) ; secret : reader-hub-oidc-client-secret.age.
+            # Sa propre liste d'utilisateurs (`login`) est la seconde barrière après la politique.
+            client_id = "reader-hub";
+            client_name = "reader-hub";
+            client_secret = "$pbkdf2-sha512$310000$nAvAUCAs0d2UzRmmI1gtIQ$g5lypk.9kvsgdu7uqgIPm5cxnQ6fn9ytO8YsvO04q51w/gQbBot8bdBOarCZDXdurw5VoNYdmxkhhJnYY6fA/g";
+            authorization_policy = "admins_et_famille";
+            consent_mode = "implicit";
+            redirect_uris = [ "https://reader-hub.srv-1.augendre.info/web/auth/callback" ];
+            scopes = [
+              "openid"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
             token_endpoint_auth_method = "client_secret_basic";
           }
         ];
