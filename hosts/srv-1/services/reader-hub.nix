@@ -159,11 +159,16 @@ in
     serviceConfig = common // {
       ExecStart = "${pkgs.reader-hub}/bin/reader-hub serve";
       Restart = "on-failure";
-      LoadCredential = "oidc-client-secret:${config.age.secrets."reader-hub-oidc-client-secret".path}";
+      LoadCredential = [
+        "oidc-client-secret:${config.age.secrets."reader-hub-oidc-client-secret".path}"
+        # « Ajouter à Readeck » depuis une liseuse : serve crée le signet pendant la synchro.
+        "readeck-gaugendre:${config.age.secrets."reader-hub-readeck-gaugendre".path}"
+      ];
     };
     # Le chemin du secret ne change pas avec lui : redémarrer quand son contenu change.
     restartTriggers = [
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-oidc-client-secret".file)
+      (builtins.hashFile "sha256" config.age.secrets."reader-hub-readeck-gaugendre".file)
     ];
   };
 
