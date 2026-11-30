@@ -32,7 +32,6 @@ in
   "authelia-oidc-jwk.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "authelia-users.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "caddy-transmission-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
-  "caddy-opds-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Readeck API token (bookmarks read and write) for reader-hub; raw token, not an env file.
   "reader-hub-readeck-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Miniflux API key (full access: Miniflux has no read-only keys) for reader-hub; raw token.

@@ -10,14 +10,13 @@
 #   OIDC `bookorbit` dans authelia.nix) : le fournisseur se règle dans l'UI d'administration de
 #   BookOrbit (en base), avec le secret de bookorbit-oidc-client-secret.age. Un login OIDC est relié
 #   au compte local de même nom (« allow local linking ») ; pas de création automatique de compte.
-# - /var/lib/bookorbit/library : copie de la bibliothèque calibre-web (rsync, propriétaire bookorbit),
-#   jamais l'original. La bibliothèque BookOrbit garde « écrire les métadonnées dans les fichiers »
+# - /var/lib/bookorbit/library : bibliothèque (copiée de calibre-web à la migration, propriétaire bookorbit),
+#   La bibliothèque BookOrbit garde « écrire les métadonnées dans les fichiers »
 #   désactivé (file_write_enabled, défaut).
 # - /var/lib/bookorbit/migration-import : racine autorisée de l'import « Calibre-Web Automated »
 #   (copies de app.db et metadata.db de calibre-web). Ne sert qu'à l'import initial.
 #
-# calibre-web est retiré (30/11/2026) : ses données restent dans /var/lib/calibre-web, sauvegardées
-# par restic. Pas d'OPDS pour les liseuses pour l'instant (décision de Gabriel).
+# calibre-web et ses données ont été supprimés le 30/11/2026 (BookOrbit les remplace ; pas d'OPDS).
 {
   config,
   inputs,
