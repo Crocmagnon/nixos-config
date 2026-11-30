@@ -1,12 +1,13 @@
-# reader-hub : serveur de synchro des liseuses (Kobo, Xteink X4/CrossPoint) avec Readeck et
-# Miniflux. Code : Crocmagnon/reader-hub (flake, paquet `reader-hub`).
+# reader-hub : serveur de synchro des liseuses (Kobo, Xteink X4/CrossPoint) avec Readeck,
+# Miniflux et BookOrbit (livres, troisième source). Code : Crocmagnon/reader-hub (flake, paquet `reader-hub`).
 #
 # Deux unités, un même état (SQLite + EPUB dans /var/lib/private/reader-hub, DynamicUser,
 # sauvegardé par restic avec /var/lib/private) :
 #   - reader-hub.service      `serve`, écoute 127.0.0.1:8020 derrière Caddy ;
-#   - reader-hub-poll.service `poll`, oneshot lancé chaque minute par un timer, lit Readeck et
-#     Miniflux (jetons agenix reader-hub-readeck-gaugendre et reader-hub-miniflux-gaugendre,
-#     donnés via LoadCredential) et leur envoie les changements des liseuses. Sonde healthchecks
+#   - reader-hub-poll.service `poll`, oneshot lancé chaque minute par un timer, lit Readeck,
+#     Miniflux et BookOrbit (jetons agenix reader-hub-readeck-gaugendre,
+#     reader-hub-miniflux-gaugendre et reader-hub-bookorbit-gaugendre, donnés via
+#     LoadCredential) et leur envoie les changements des liseuses. Sonde healthchecks
 #     `reader-hub` (le slug est créé au premier ping `start?create=1`, voir healthchecks.nix ;
 #     période et délai de grâce à régler à la main).
 # Les deux ont `User = "reader-hub"` : systemd alloue alors le même utilisateur dynamique
@@ -39,31 +40,31 @@
 #     -p StateDirectory=reader-hub -p Environment=READER_HUB_CONFIG=/etc/reader-hub.json \
 #     -p LoadCredential=readeck-gaugendre:/run/agenix/reader-hub-readeck-gaugendre \
 #     -p LoadCredential=miniflux-gaugendre:/run/agenix/reader-hub-miniflux-gaugendre \
+#     -p LoadCredential=bookorbit-gaugendre:/run/agenix/reader-hub-bookorbit-gaugendre \
 #     /run/current-system/sw/bin/reader-hub poll --confirm-deletions
 #   sudo systemctl start reader-hub-poll.timer
 #
-# Retour arrière (vers la tranche 2, sans UI web). La migration v3 ne fait qu'ajouter, et le
-# binaire de la tranche 2 lit avec des listes de colonnes explicites : on garde donc la base.
+# Retour arrière (vers la tranche web, sans BookOrbit). La migration v4 ne fait qu'ajouter (deux
+# colonnes et une table), et le binaire de la tranche web lit avec des listes de colonnes
+# explicites : on garde donc la base.
 #   1. sudo systemctl stop reader-hub-poll.timer ; attendre que
 #      `systemctl is-active reader-hub-poll.service` ne dise plus active/activating ;
 #      sudo systemctl stop reader-hub.service
-#   2. Ramener la version du schéma (sinon le binaire de la tranche 2 refuse la base, « newer
+#   2. Ramener la version du schéma (sinon le binaire de la tranche web refuse la base, « newer
 #      than this binary ») :
-#      sudo sqlite3 /var/lib/private/reader-hub/reader-hub.db 'UPDATE schema_version SET version = 2'
+#      sudo sqlite3 /var/lib/private/reader-hub/reader-hub.db 'UPDATE schema_version SET version = 3'
 #      (pas de sqlite3 sur srv-1 : `nix build --no-link --print-out-paths 'nixpkgs#sqlite^bin'`)
-#   3. Revenir sur le commit nixos-config en entier (nouvelle PR), pour que le binaire et sa
-#      config (avec `libraries`) reviennent ensemble, puis déployer.
+#   3. Revenir sur le commit nixos-config en entier (nouvelle PR), puis déployer.
 #   4. sudo systemctl start reader-hub.service reader-hub-poll.timer
-# Perdu : les liseuses ajoutées sur le web (le binaire de la tranche 2 les accepte encore,
-# leurs lignes restent) et les modifications de collections (la config `libraries` reprend la
-# main). Le client Authelia et le secret laissés derrière sont sans danger.
-# Pour revenir ensuite à la tranche web sur cette base, remettre d'abord `version = 3` (les
-# colonnes et la table de la v3 y sont toujours : rejouer la migration échouerait).
+# Les documents BookOrbit restés en base sont alors servis tels quels et plus jamais interrogés ;
+# les étiquettes exclues des collections sont ignorées.
+# Pour revenir ensuite à la tranche 3 sur cette base, remettre d'abord `version = 4` (les colonnes
+# et la table de la v4 y sont toujours : rejouer la migration échouerait).
 # Dernier recours, si la base elle-même pose problème : remettre
-# /var/lib/private/reader-hub/reader-hub.db.slice2 (copie `.backup` prise juste avant le
-# déploiement) à la place de reader-hub.db, en supprimant reader-hub.db-wal et reader-hub.db-shm,
-# avec les unités arrêtées et le schéma alors déjà en v2. Cela perd en plus la progression des
-# liseuses synchronisée depuis le déploiement.
+# /var/lib/private/reader-hub/reader-hub.db.slice3 (copie `.backup` prise juste avant le
+# déploiement, schéma en v3) à la place de reader-hub.db, en supprimant reader-hub.db-wal et
+# reader-hub.db-shm, avec les unités arrêtées. Cela perd en plus la progression des liseuses
+# synchronisée depuis le déploiement.
 #
 # Public sur reader-hub.srv-1-pub.augendre.info (joker DNS existant), /api/v1/* et /healthz
 # seulement : tout est authentifié par le jeton de la liseuse. L'UI web (/ et /web*) n'est servie
@@ -102,6 +103,11 @@ let
             url = "http://localhost:8001";
             public_url = "https://reader.augendre.info/";
             token_file = "miniflux-gaugendre";
+          };
+          # 127.0.0.1 et pas localhost : BookOrbit n'écoute qu'en IPv4.
+          bookorbit = {
+            url = "http://127.0.0.1:8030";
+            token_file = "bookorbit-gaugendre";
           };
         }
       ];
@@ -142,18 +148,19 @@ in
   };
 
   systemd.services.reader-hub-poll = {
-    description = "reader-hub (interrogation de Readeck et Miniflux)";
+    description = "reader-hub (interrogation de Readeck, Miniflux et BookOrbit)";
     restartIfChanged = false;
     wants = [
       "network-online.target"
       "healthchecks@reader-hub:start.service"
     ];
-    # Ordre seulement : attendre Readeck et Miniflux quand tout démarre ensemble (boot), sans les
+    # Ordre seulement : attendre Readeck, Miniflux et BookOrbit quand tout démarre ensemble (boot), sans les
     # démarrer.
     after = [
       "network-online.target"
       "readeck.service"
       "miniflux.service"
+      "bookorbit.service"
     ];
     onSuccess = [ "healthchecks@reader-hub:success.service" ];
     onFailure = [ "healthchecks@reader-hub:failure.service" ];
@@ -164,6 +171,7 @@ in
       LoadCredential = [
         "readeck-gaugendre:${config.age.secrets."reader-hub-readeck-gaugendre".path}"
         "miniflux-gaugendre:${config.age.secrets."reader-hub-miniflux-gaugendre".path}"
+        "bookorbit-gaugendre:${config.age.secrets."reader-hub-bookorbit-gaugendre".path}"
       ];
     };
   };
