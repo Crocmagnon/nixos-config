@@ -5,6 +5,10 @@
 #
 # Liseuses (KOReader, CrossPoint) : OPDS public sur books.srv-1-pub, voir plus bas. Elles
 # téléchargent le fichier tel quel, la synchro de progression (kosync) les reconnaît par contenu.
+#
+# Remplacement prévu : BookOrbit (bookorbit.nix), qui a reçu le 2026-11-30 une copie de cette
+# bibliothèque et les statuts « lu » de gaugendre. Ce qui est ajouté ou modifié ici depuis n'y est
+# pas reporté. calibre-web reste en service tant que les liseuses lisent son OPDS.
 { config, ... }:
 let
   libraryDir = "/var/lib/calibre-web/library";
