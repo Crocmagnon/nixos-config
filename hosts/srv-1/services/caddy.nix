@@ -131,8 +131,6 @@ in
       envSecrets = [
         "ovh-keys"
         "caddy-transmission-env"
-        # caddy-opds-env : OPDS public de calibre-web, retiré le 30/11/2026 ; secret à supprimer.
-        "caddy-opds-env"
       ];
     in
     {

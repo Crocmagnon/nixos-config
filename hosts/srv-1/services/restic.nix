@@ -41,9 +41,6 @@ in
         "/var/lib/private"
         "/var/lib/transmission"
         "/var/lib/jellyfin"
-        # Ancienne bibliothèque calibre-web (service retiré le 30/11/2026, remplacé par BookOrbit) :
-        # données gardées et sauvegardées tant que Gabriel n'a pas décidé de les supprimer.
-        "/var/lib/calibre-web"
         "/var/lib/authelia-main"
         # BookOrbit : données (APP_DATA_PATH), copie de la bibliothèque, et dump de sa base
         # (postgresqlBackup, bookorbit.nix), fait avant ce job (cf. `after` plus bas).
