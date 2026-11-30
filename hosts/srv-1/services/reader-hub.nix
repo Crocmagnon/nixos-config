@@ -44,25 +44,32 @@
 #     /run/current-system/sw/bin/reader-hub poll --confirm-deletions
 #   sudo systemctl start reader-hub-poll.timer
 #
-# Retour arrière (vers la tranche web, sans BookOrbit). La migration v4 ne fait qu'ajouter (deux
-# colonnes et une table), et le binaire de la tranche web lit avec des listes de colonnes
-# explicites : on garde donc la base.
+# Groupes de collections (schéma v6) : dans l'UI web, les collections se rangent dans des groupes,
+# et un groupe peut générer ses collections (une par étiquette, auteur ou série de ses sources).
+# Les livres BookOrbit portent leur série. Un client qui ne connaît pas les groupes voit les
+# collections générées à plat.
+#
+# Retour arrière (vers le schéma v5, sans groupes). La migration v6 ne fait qu'ajouter (des
+# colonnes et une table), et le binaire v5 lit et écrit avec des listes de colonnes explicites :
+# on garde donc la base.
 #   1. sudo systemctl stop reader-hub-poll.timer ; attendre que
 #      `systemctl is-active reader-hub-poll.service` ne dise plus active/activating ;
 #      sudo systemctl stop reader-hub.service
-#   2. Ramener la version du schéma (sinon le binaire de la tranche web refuse la base, « newer
-#      than this binary ») :
-#      sudo sqlite3 /var/lib/private/reader-hub/reader-hub.db 'UPDATE schema_version SET version = 3'
+#   2. Ramener la version du schéma (sinon le binaire v5 refuse la base, « newer than this
+#      binary ») :
+#      sudo sqlite3 /var/lib/private/reader-hub/reader-hub.db 'UPDATE schema_version SET version = 5'
 #      (pas de sqlite3 sur srv-1 : `nix build --no-link --print-out-paths 'nixpkgs#sqlite^bin'`)
+#      Les groupes sont alors ignorés. Les collections perdent leurs filtres par auteur et par
+#      série, donc s'élargissent, et la prochaine sauvegarde d'une collection par le binaire v5
+#      (PutLibraries supprime et réinsère tout) efface pour de bon le groupe et ces filtres de
+#      toutes les collections.
 #   3. Revenir sur le commit nixos-config en entier (nouvelle PR), puis déployer.
 #   4. sudo systemctl start reader-hub.service reader-hub-poll.timer
-# Les documents BookOrbit restés en base sont alors servis tels quels et plus jamais interrogés ;
-# les étiquettes exclues des collections sont ignorées.
-# Pour revenir ensuite à la tranche 3 sur cette base, remettre d'abord `version = 4` (les colonnes
-# et la table de la v4 y sont toujours : rejouer la migration échouerait).
+# Pour revenir ensuite aux groupes sur cette base, remettre d'abord `version = 6` (les colonnes
+# et la table de la v6 y sont toujours : rejouer la migration échouerait).
 # Dernier recours, si la base elle-même pose problème : remettre
-# /var/lib/private/reader-hub/reader-hub.db.slice3 (copie `.backup` prise juste avant le
-# déploiement, schéma en v3) à la place de reader-hub.db, en supprimant reader-hub.db-wal et
+# /var/lib/private/reader-hub/reader-hub.db.slice-groups (copie `.backup` prise juste avant le
+# déploiement, schéma en v5) à la place de reader-hub.db, en supprimant reader-hub.db-wal et
 # reader-hub.db-shm, avec les unités arrêtées. Cela perd en plus la progression des liseuses
 # synchronisée depuis le déploiement.
 #
