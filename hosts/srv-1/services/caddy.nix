@@ -21,7 +21,7 @@ in
     globalConfig = ''
       # Caddy trie les directives d'un site, et redir, handle ou route passent avant
       # respond : sans ça, le refus du snippet internal (respond @blocked) ne s'applique
-      # pas aux vhosts bâtis sur l'une d'elles (test, calibre-web). Après header, pour que
+      # pas aux vhosts bâtis sur l'une d'elles (test). Après header, pour que
       # common_headers s'applique encore aux réponses de respond.
       order respond after header
 
@@ -131,6 +131,7 @@ in
       envSecrets = [
         "ovh-keys"
         "caddy-transmission-env"
+        # caddy-opds-env : OPDS public de calibre-web, retiré le 30/11/2026 ; secret à supprimer.
         "caddy-opds-env"
       ];
     in

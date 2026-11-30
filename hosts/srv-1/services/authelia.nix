@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet). Derrière le portail (`import sso`) : calibre-web, stirling,
+# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet). Derrière le portail (`import sso`) : stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
 #   puis déployer : Authelia redémarre seul (restartTriggers ci-dessous).
@@ -18,8 +18,7 @@
 #      refuse de démarrer). Les comptes restent marqués externes (l'UI refuse d'en changer mot de
 #      passe, username, email) : `readeck user -u <nom> -detach` les libère.
 #      Garder readeck d'unstable : redescendre en 0.22 après les migrations 0.23 n'est pas sûr.
-#   3. calibre-web.nix : retirer reverseProxyAuth (le module remet le réglage à 0 en base).
-#      paperless.nix : retirer les PAPERLESS_* du SSO et le blocage de /admin/login/, et
+#   3. paperless.nix : retirer les PAPERLESS_* du SSO et le blocage de /admin/login/, et
 #      PAPERLESS_SOCIALACCOUNT_PROVIDERS de paperless-env (comptes et mots de passe inchangés).
 #   4. servarr.nix : retirer `settings.auth.method = "External"` (le login Forms des *arr revient)
 #      et le `header_up Authorization` de Transmission (sa demande de mot de passe revient).
@@ -29,7 +28,7 @@
 #      et le commentaire OIDC de readeck dans overlays/unstable-packages.nix.
 #   6. Facultatif : rm -rf /var/lib/authelia-main sur srv-1. Rien à faire côté DNS.
 #   Mots de passe locaux oubliés : `readeck user -u <nom> -p <mdp>`, `miniflux -reset-password`,
-#   `calibre-web -s user:pass`, `paperless-manage changepassword <nom>`.
+#   `paperless-manage changepassword <nom>`.
 { config, ... }:
 let
   secret = name: config.age.secrets."authelia-${name}".path;
