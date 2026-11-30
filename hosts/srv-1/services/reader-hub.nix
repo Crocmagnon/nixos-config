@@ -73,6 +73,27 @@
 # reader-hub.db-shm, avec les unités arrêtées. Cela perd en plus la progression des liseuses
 # synchronisée depuis le déploiement.
 #
+# Statuts en cases à cocher et tri aléatoire (schéma v7) : le statut d'une collection devient un
+# masque de bits (1..7) au lieu d'une énumération, et le tri accepte « aléatoire ». La migration
+# v7 convertit `libraries.status` et le `$.Status` des modèles de `library_groups.template`
+# (anciennes valeurs 0 → tous les statuts, 1 → 3 ; 7 est un masque complet).
+#
+# Retour arrière (vers le schéma v6) : la conversion est destructive, il faut la défaire.
+#   1. Arrêter les unités comme ci-dessus (timer, attendre le poll, puis reader-hub.service).
+#   2. Avec sqlite3 (voir plus haut), sur /var/lib/private/reader-hub/reader-hub.db :
+#      UPDATE libraries SET status = CASE status WHEN 7 THEN 0 WHEN 3 THEN 1 ELSE 0 END;
+#      UPDATE library_groups SET template = json_set(template, '$.Status',
+#        CASE json_extract(template, '$.Status') WHEN 7 THEN 0 WHEN 3 THEN 1 ELSE 0 END);
+#      UPDATE schema_version SET version = 6;
+#      (les statuts autres que « tous » et « non lus » sont perdus, ramenés à 0 ; les collections
+#      au tri aléatoire sont à reprendre à la main)
+#   3. Revenir sur le commit nixos-config en entier (nouvelle PR), puis déployer.
+#   4. sudo systemctl start reader-hub.service reader-hub-poll.timer
+# Dernier recours : remettre /var/lib/private/reader-hub/reader-hub.db.slice-status (copie
+# `.backup` prise juste avant le déploiement, schéma en v6) à la place de reader-hub.db, en
+# supprimant reader-hub.db-wal et reader-hub.db-shm, unités arrêtées (perd la progression des
+# liseuses synchronisée depuis le déploiement).
+#
 # Public sur reader-hub.srv-1-pub.augendre.info (joker DNS existant), /api/v1/* et /healthz
 # seulement : tout est authentifié par le jeton de la liseuse. L'UI web (/ et /web*) n'est servie
 # que sur reader-hub.srv-1.augendre.info (`import internal`).
