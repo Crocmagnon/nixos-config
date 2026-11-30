@@ -46,7 +46,7 @@ let
   # conteneur pour que les chemins de cache restent lisibles entre l'hôte et
   # le log.
   builder = stateDir: port: {
-    image = "ghcr.io/esphome/esphome:2026.11.0@sha256:6351ae811202064bb3eb49dde982609b47acd523103a66d7b9c5c1431beea055";
+    image = "ghcr.io/esphome/esphome:2026.11.1@sha256:eb1a5383cb1ce62df8683d7d728deaa5d8d78f0de0c6dccc9e3215cda53a1c6f";
     volumes = [ "${stateDir}:${stateDir}" ];
 
     # HOME explicite : sinon le cache ESP-IDF atterrit dans /root du conteneur
