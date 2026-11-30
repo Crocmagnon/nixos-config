@@ -39,4 +39,9 @@ in
   "reader-hub-miniflux-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Secret of the reader-hub OIDC client in Authelia (web UI); raw value, its digest is in authelia.nix.
   "reader-hub-oidc-client-secret.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # BookOrbit env file: JWT_SECRET and SETUP_BOOTSTRAP_TOKEN (KEY=value lines).
+  "bookorbit-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Secret of the bookorbit OIDC client in Authelia; raw value, its digest is in authelia.nix.
+  # BookOrbit keeps it in its database (OIDC provider set in its admin UI), not in a file.
+  "bookorbit-oidc-client-secret.age".publicKeys = allUsers ++ [ systems.srv-1 ];
 }
