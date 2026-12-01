@@ -38,8 +38,14 @@ in
   "reader-hub-miniflux-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Secret of the reader-hub OIDC client in Authelia (web UI); raw value, its digest is in authelia.nix.
   "reader-hub-oidc-client-secret.age".publicKeys = allUsers ++ [ systems.srv-1 ];
-  # BookOrbit API key for reader-hub (owner gaugendre, write, library_download); raw token.
+  # BookOrbit API key for reader-hub (owner gaugendre, write, library_download, library_upload); raw token.
   "reader-hub-bookorbit-gaugendre.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Adobe/ByteBooks activation of reader-hub's book import (libgourou `adept_activate`, Adobe ID
+  # ga-adobe@): device.xml, activation.xml, devicesalt, raw files. Only seed the working copy in
+  # /var/lib/private/reader-hub/adobe/ (see reader-hub.nix). Copy in Bitwarden.
+  "reader-hub-adobe-device.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  "reader-hub-adobe-activation.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  "reader-hub-adobe-devicesalt.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # BookOrbit env file: JWT_SECRET and SETUP_BOOTSTRAP_TOKEN (KEY=value lines).
   "bookorbit-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   # Secret of the bookorbit OIDC client in Authelia; raw value, its digest is in authelia.nix.
