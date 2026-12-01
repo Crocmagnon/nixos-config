@@ -94,6 +94,22 @@
 # supprimant reader-hub.db-wal et reader-hub.db-shm, unités arrêtées (perd la progression des
 # liseuses synchronisée depuis le déploiement).
 #
+# Import de livres protégés par Adobe (page « Importer un livre » de l'UI web) : un .acsm, ou un
+# EPUB/PDF Adobe, est téléchargé (acsmdownloader), débarrassé de sa DRM (adept_remove, de libgourou)
+# puis envoyé à BookOrbit avec la clé reader-hub-bookorbit-gaugendre (qui doit avoir
+# « Upload books » / library_upload et l'accès en écriture). Une seule activation Adobe pour toute
+# l'instance (Adobe ID ga-adobe@, compte ByteBooks depuis la fin de l'Adobe ID en juin 2026),
+# secrets reader-hub-adobe-{device,activation,devicesalt}, copie dans Bitwarden.
+# Ces secrets ne servent qu'à amorcer la copie de travail /var/lib/private/reader-hub/adobe/ au
+# premier démarrage : libgourou écrit dans activation.xml (un serveur de licences par libraire),
+# la copie de travail fait donc foi (sauvegardée par restic) et un secret changé est ignoré (le
+# binaire le logue). Pour changer d'activation : arrêter reader-hub.service, supprimer
+# /var/lib/private/reader-hub/adobe/, redémarrer.
+# Nouvelle activation (sur n'importe quelle machine, le dossier ne doit pas exister) :
+#   nix shell nixpkgs#libgourou -c adept_activate -r -u <adobe-id> -O ./adept
+# Les imports en échec (livre déjà téléchargé) attendent dans /var/lib/private/reader-hub/imports/
+# et se relancent depuis la page.
+#
 # Public sur reader-hub.srv-1-pub.augendre.info (joker DNS existant), /api/v1/* et /healthz
 # seulement : tout est authentifié par le jeton de la liseuse. L'UI web (/ et /web*) n'est servie
 # que sur reader-hub.srv-1.augendre.info (`import internal`).
@@ -122,6 +138,13 @@ let
       firmware = {
         repo = "Crocmagnon/reader-xteink";
         cache_dir = "/var/cache/reader-hub/firmware";
+      };
+      # Import de livres protégés par Adobe (page « Importer un livre ») : une activation pour toute
+      # l'instance, voir le commentaire en tête.
+      adobe = {
+        device_file = "adobe-device";
+        activation_file = "adobe-activation";
+        device_key_file = "adobe-devicesalt";
       };
       users = [
         {
@@ -162,6 +185,8 @@ in
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
     environment.READER_HUB_CONFIG = configFile;
+    # acsmdownloader et adept_remove pour l'import de livres protégés par Adobe.
+    path = [ pkgs.libgourou ];
     serviceConfig = common // {
       ExecStart = "${pkgs.reader-hub}/bin/reader-hub serve";
       Restart = "on-failure";
@@ -170,12 +195,18 @@ in
         "oidc-client-secret:${config.age.secrets."reader-hub-oidc-client-secret".path}"
         # « Ajouter à Readeck » depuis une liseuse : serve crée le signet pendant la synchro.
         "readeck-gaugendre:${config.age.secrets."reader-hub-readeck-gaugendre".path}"
+        # Import de livres : envoi à BookOrbit et activation Adobe (graine de la copie de travail).
+        "bookorbit-gaugendre:${config.age.secrets."reader-hub-bookorbit-gaugendre".path}"
+        "adobe-device:${config.age.secrets."reader-hub-adobe-device".path}"
+        "adobe-activation:${config.age.secrets."reader-hub-adobe-activation".path}"
+        "adobe-devicesalt:${config.age.secrets."reader-hub-adobe-devicesalt".path}"
       ];
     };
     # Le chemin du secret ne change pas avec lui : redémarrer quand son contenu change.
     restartTriggers = [
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-oidc-client-secret".file)
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-readeck-gaugendre".file)
+      (builtins.hashFile "sha256" config.age.secrets."reader-hub-bookorbit-gaugendre".file)
     ];
   };
 
