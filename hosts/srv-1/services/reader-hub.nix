@@ -210,8 +210,13 @@ in
   };
 
   # Public, mais seulement l'API des liseuses et la sonde de santé.
+  # Certificat RSA : la liseuse X4 Pro (wolfSSL sans SHA-384) ne valide pas la chaîne ECDSA
+  # de Let's Encrypt (YE1, signée en ecdsa-with-SHA384) ; la chaîne RSA mène à ISRG X1.
   services.caddy.virtualHosts."reader-hub.srv-1-pub.augendre.info".extraConfig = ''
     import common_headers
+    tls {
+      key_type rsa2048
+    }
     @not_api not path /api/v1/* /healthz
     respond @not_api 404
     reverse_proxy 127.0.0.1:${toString port}
