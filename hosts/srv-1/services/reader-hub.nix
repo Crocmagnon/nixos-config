@@ -117,6 +117,12 @@ let
           client_secret_file = "oidc-client-secret";
         };
       };
+      # Mises à jour du firmware de la X4 Pro (reader-xteink) : reader-hub sert de pont vers les
+      # releases GitHub ; cache retéléchargeable, hors sauvegarde (CacheDirectory).
+      firmware = {
+        repo = "Crocmagnon/reader-xteink";
+        cache_dir = "/var/cache/reader-hub/firmware";
+      };
       users = [
         {
           id = "gaugendre";
@@ -159,6 +165,7 @@ in
     serviceConfig = common // {
       ExecStart = "${pkgs.reader-hub}/bin/reader-hub serve";
       Restart = "on-failure";
+      CacheDirectory = "reader-hub";
       LoadCredential = [
         "oidc-client-secret:${config.age.secrets."reader-hub-oidc-client-secret".path}"
         # « Ajouter à Readeck » depuis une liseuse : serve crée le signet pendant la synchro.
