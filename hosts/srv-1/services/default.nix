@@ -16,7 +16,6 @@
     ./galene.nix
     ./stirling-pdf.nix
     ./bookorbit.nix
-    ./kosync.nix
     ./reader-hub.nix
     ./esphome.nix
     ./recettes-cabas.nix
