@@ -137,11 +137,22 @@ let
           client_secret_file = "oidc-client-secret";
         };
       };
-      # Mises à jour du firmware de la X4 Pro (reader-xteink) : reader-hub sert de pont vers les
-      # releases GitHub ; cache retéléchargeable, hors sauvegarde (CacheDirectory).
+      # Mises à jour des liseuses : reader-hub sert de pont vers les releases GitHub, une source par
+      # board (X4 Pro : reader-xteink ; Kobo : reader-kobo) ; cache retéléchargeable, hors
+      # sauvegarde (CacheDirectory).
       firmware = {
-        repo = "Crocmagnon/reader-xteink";
         cache_dir = "/var/cache/reader-hub/firmware";
+        x4pro = {
+          repo = "Crocmagnon/reader-xteink";
+          tag_prefix = "xteink-";
+          asset = "reader-xteink-{version}-{board}.bin";
+        };
+        kobo = {
+          repo = "Crocmagnon/reader-kobo";
+          tag_prefix = "kobo-";
+          asset = "reader-kobo-{version}-{board}.zip";
+          max_size = "64MiB";
+        };
       };
       # Import de livres protégés par Adobe (page « Importer un livre ») : une activation pour toute
       # l'instance, voir le commentaire en tête.
