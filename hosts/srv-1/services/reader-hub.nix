@@ -10,6 +10,10 @@
 #     LoadCredential) et leur envoie les changements des liseuses. Sonde healthchecks
 #     `reader-hub` (le slug est créé au premier ping `start?create=1`, voir healthchecks.nix ;
 #     période et délai de grâce à régler à la main).
+# Le bouton « Interroger maintenant » de l'UI web (page Configuration) lance le même poll dans
+# `serve`, pour les sources de l'utilisateur connecté : serve a donc aussi les trois jetons. Un
+# verrou (<état>/poll.lock) empêche ce poll et celui du timer de tourner en même temps ; il ne
+# pingue pas healthchecks.
 # Les deux ont `User = "reader-hub"` : systemd alloue alors le même utilisateur dynamique
 # (nom fixe) aux deux, ils se partagent donc le répertoire d'état.
 #
@@ -195,6 +199,8 @@ in
         "oidc-client-secret:${config.age.secrets."reader-hub-oidc-client-secret".path}"
         # « Ajouter à Readeck » depuis une liseuse : serve crée le signet pendant la synchro.
         "readeck-gaugendre:${config.age.secrets."reader-hub-readeck-gaugendre".path}"
+        # Poll manuel depuis l'UI web (avec les jetons Readeck et BookOrbit).
+        "miniflux-gaugendre:${config.age.secrets."reader-hub-miniflux-gaugendre".path}"
         # Import de livres : envoi à BookOrbit et activation Adobe (graine de la copie de travail).
         "bookorbit-gaugendre:${config.age.secrets."reader-hub-bookorbit-gaugendre".path}"
         "adobe-device:${config.age.secrets."reader-hub-adobe-device".path}"
@@ -206,6 +212,7 @@ in
     restartTriggers = [
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-oidc-client-secret".file)
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-readeck-gaugendre".file)
+      (builtins.hashFile "sha256" config.age.secrets."reader-hub-miniflux-gaugendre".file)
       (builtins.hashFile "sha256" config.age.secrets."reader-hub-bookorbit-gaugendre".file)
     ];
   };
