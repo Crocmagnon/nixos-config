@@ -15,9 +15,15 @@
     reverse_proxy localhost:9002
   '';
 
-  # TODO(26.11): NixOS 26.11 ships paperless-ngx 3.0 (https://docs.paperless-ngx.com/migration-v3/, reviewed
-  # 2026-11). Upgrading requires 2.20.15, which 26.05 runs. Beyond the inline notes below:
-  # - SQLite, no barcode scanner/encryption/consume scripts: those v3 changes don't apply.
+  # TODO(26.11): NixOS 26.11 ships paperless-ngx 3.5.1 (https://docs.paperless-ngx.com/migration-v3/, reviewed
+  # 2026-12). Upgrading requires 2.20.15, which 26.05 runs. The database migration is one-way:
+  # going back means restoring /var/lib/paperless from restic. Beyond the inline notes below:
+  # - SQLite, no encryption/consume scripts: those v3 changes don't apply. Barcodes do: the
+  #   `CONSUMER_BARCODE_SCANNER` setting goes, and the engine moves from pyzbar (v2 default) to
+  #   zxing-cpp: check a document split by a PATCHT page after the upgrade.
+  # - The scheduler's ExecStartPre runs `migrate` then the full Tantivy reindex, under systemd's
+  #   default 90 s start timeout: past it, the reindex is killed and restarted from scratch. Raise
+  #   `systemd.services.paperless-scheduler.serviceConfig.TimeoutStartSec` for the upgrade.
   # - OIDC (Authelia): v3 may fail the callback with `invalid_client` unless the provider sets
   #   `token_auth_method`; already set to client_secret_basic in paperless-env.
   # - The Swift Paperless app logs in through OIDC from v3 (https://swift-paperless.app/oidc/):
@@ -56,12 +62,12 @@
       PAPERLESS_TIME_ZONE = "Europe/Paris";
       # TODO(26.11): not setting this, so tesseract (and ocrmypdf, and paperless) gets downloaded from cache instead of built from source.
       # On nixos-26.05 the module passes this setting to tesseract's enableLanguages, with no way
-      # around it. nixos-unstable adds `services.paperless.tesseractLanguages`, defaulting to this
-      # setting: once srv-1 is on a release that has it (26.11 expected), set
+      # around it. 26.11 adds `services.paperless.tesseractLanguages`, defaulting to this
+      # setting: once srv-1 is on 26.11, set
       #   tesseractLanguages = null;            # keep the cached all-languages build
       #   PAPERLESS_OCR_LANGUAGE = "fra";        # French OCR, no rebuild
       # and drop PAPERLESS_DATE_PARSER_LANGUAGES below, which then follows the OCR language.
-      # Check: services.paperless.package.outPath must not change.
+      # Checked on 26.11 (2026-12-04): outPath unchanged with that change, and in cache.nixos.org.
       # PAPERLESS_OCR_LANGUAGE = "fra";
       # Meanwhile the date parser defaults to the OCR language (eng): set it apart so French month
       # names ("25 septembre 2026") are recognised. A plain env var, no rebuild.
