@@ -7,8 +7,9 @@ let
   };
 in
 {
-  # TODO(26.11): check each entry still needs unstable once stable has caught up, including the
-  # fresh-editor oniguruma workaround below.
+  # TODO(26.11): checked 2026-12-04: 26.11 has the same versions as unstable for btop, prek, gh,
+  # mise, readeck and fresh-editor, all in cache.nixos.org (fresh-editor without the oniguruma
+  # workaround below): drop them. Only claude-code is ahead on unstable; keep it if wanted.
   inherit (unstable)
     btop
     claude-code

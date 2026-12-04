@@ -15,8 +15,9 @@
     reverse_proxy localhost:9002
   '';
 
-  # TODO(26.11): NixOS 26.11 ships paperless-ngx 3.0 (https://docs.paperless-ngx.com/migration-v3/, reviewed
-  # 2026-11). Upgrading requires 2.20.15, which 26.05 runs. Beyond the inline notes below:
+  # TODO(26.11): NixOS 26.11 ships paperless-ngx 3.5.1 (https://docs.paperless-ngx.com/migration-v3/, reviewed
+  # 2026-12). Upgrading requires 2.20.15, which 26.05 runs. The database migration is one-way:
+  # going back means restoring /var/lib/paperless from restic. Beyond the inline notes below:
   # - SQLite, no barcode scanner/encryption/consume scripts: those v3 changes don't apply.
   # - OIDC (Authelia): v3 may fail the callback with `invalid_client` unless the provider sets
   #   `token_auth_method`; already set to client_secret_basic in paperless-env.
@@ -56,12 +57,12 @@
       PAPERLESS_TIME_ZONE = "Europe/Paris";
       # TODO(26.11): not setting this, so tesseract (and ocrmypdf, and paperless) gets downloaded from cache instead of built from source.
       # On nixos-26.05 the module passes this setting to tesseract's enableLanguages, with no way
-      # around it. nixos-unstable adds `services.paperless.tesseractLanguages`, defaulting to this
-      # setting: once srv-1 is on a release that has it (26.11 expected), set
+      # around it. 26.11 adds `services.paperless.tesseractLanguages`, defaulting to this
+      # setting: once srv-1 is on 26.11, set
       #   tesseractLanguages = null;            # keep the cached all-languages build
       #   PAPERLESS_OCR_LANGUAGE = "fra";        # French OCR, no rebuild
       # and drop PAPERLESS_DATE_PARSER_LANGUAGES below, which then follows the OCR language.
-      # Check: services.paperless.package.outPath must not change.
+      # Checked on 26.11 (2026-12-04): outPath unchanged with that change, and in cache.nixos.org.
       # PAPERLESS_OCR_LANGUAGE = "fra";
       # Meanwhile the date parser defaults to the OCR language (eng): set it apart so French month
       # names ("25 septembre 2026") are recognised. A plain env var, no rebuild.

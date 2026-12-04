@@ -1,14 +1,15 @@
 {
   inputs = {
-    # TODO(26.11): nixos-26.11 here, release-26.11 for home-manager and catppuccin (wait for
-    # those branches to exist).
+    # TODO(26.11): nixos-26.11 here, release-26.11 for home-manager and catppuccin (all three
+    # branches exist). Plan: docs/plans/2026-12-04-nixos-26.11.md.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     # BookOrbit (hosts/srv-1/services/bookorbit.nix) : paquet et module NixOS, absents de 26.05.
     # Épinglé sur une révision de nixos-unstable (3.9.0) pour ne pas suivre nixpkgs-unstable, dont
     # la mise à jour déplace aussi d'autres paquets. Monter la révision à la main.
-    # TODO(26.11): si 26.11 a services.bookorbit (>= 3.9.0), retirer cette entrée et l'import du
-    # module dans bookorbit.nix.
+    # TODO(26.11): 26.11 a bookorbit 3.9.0, module et paquet identiques à cette révision. Retirer
+    # cette entrée, et dans bookorbit.nix l'import du module, `package` et `pkgsBookorbit` : sinon
+    # l'évaluation échoue (option `services.bookorbit.enable` déclarée deux fois).
     nixpkgs-bookorbit.url = "github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";

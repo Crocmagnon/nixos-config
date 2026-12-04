@@ -19,5 +19,7 @@
   nix.settings.auto-optimise-store = true;
 
   # Cap the journal so it can't eat the disk
+  # TODO(26.11): extraConfig is removed (evaluation error), replace with
+  # `services.journald.settings.Journal.SystemMaxUse = "5G";` (absent from 26.05).
   services.journald.extraConfig = "SystemMaxUse=5G";
 }
