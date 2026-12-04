@@ -98,6 +98,26 @@
 # supprimant reader-hub.db-wal et reader-hub.db-shm, unités arrêtées (perd la progression des
 # liseuses synchronisée depuis le déploiement).
 #
+# Séries exclues (schéma v8) : une collection, ou le modèle d'un groupe répété, peut exclure des
+# séries (« Sauf les séries » dans l'UI web). La migration v8 ajoute seulement la colonne
+# `libraries.excluded_series` (défaut '[]') ; les modèles de groupes portent le champ dans leur JSON.
+#
+# Retour arrière (vers le schéma v7). La migration ne fait qu'ajouter une colonne et le binaire v7
+# lit et écrit avec des listes de colonnes explicites : on garde la base.
+#   1. Arrêter les unités comme ci-dessus (timer, attendre le poll, puis reader-hub.service).
+#   2. sudo sqlite3 /var/lib/private/reader-hub/reader-hub.db 'UPDATE schema_version SET version = 7'
+#      (sqlite3 : voir plus haut). Les séries exclues sont alors ignorées, les collections
+#      concernées s'élargissent, et la prochaine sauvegarde des collections ou d'un groupe par le
+#      binaire v7 les efface pour de bon.
+#   3. Revenir sur le commit nixos-config en entier (nouvelle PR), puis déployer.
+#   4. sudo systemctl start reader-hub.service reader-hub-poll.timer
+# Pour revenir ensuite aux séries exclues sur cette base, remettre d'abord `version = 8` (la
+# colonne y est toujours : rejouer la migration échouerait).
+# Dernier recours : remettre /var/lib/private/reader-hub/reader-hub.db.excluded-series (copie
+# `.backup` prise juste avant le déploiement, schéma en v7) à la place de reader-hub.db, en
+# supprimant reader-hub.db-wal et reader-hub.db-shm, unités arrêtées (perd la progression des
+# liseuses synchronisée depuis le déploiement).
+#
 # Import de livres protégés par Adobe (page « Importer un livre » de l'UI web) : un .acsm, ou un
 # EPUB/PDF Adobe, est téléchargé (acsmdownloader), débarrassé de sa DRM (adept_remove, de libgourou)
 # puis envoyé à BookOrbit avec la clé reader-hub-bookorbit-gaugendre (qui doit avoir
