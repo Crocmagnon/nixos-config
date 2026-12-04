@@ -48,6 +48,6 @@ in
   # TODO(26.11): fail2ban 1.1.0 -> 1.1.1 has a few breaking changes
   # (https://github.com/fail2ban/fail2ban/blob/1.1.1/ChangeLog); defaults only here, so just check
   # `journalctl -u fail2ban` after the upgrade. The 26.11 module also socket-activates it
-  # (fail2ban.socket, new `fail2ban` group): `fail2ban-client status` needs root.
+  # (fail2ban.socket, mode 0660): members of the new `fail2ban` group can use `fail2ban-client`.
   services.fail2ban.enable = true;
 }

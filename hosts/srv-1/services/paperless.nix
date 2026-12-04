@@ -18,7 +18,12 @@
   # TODO(26.11): NixOS 26.11 ships paperless-ngx 3.5.1 (https://docs.paperless-ngx.com/migration-v3/, reviewed
   # 2026-12). Upgrading requires 2.20.15, which 26.05 runs. The database migration is one-way:
   # going back means restoring /var/lib/paperless from restic. Beyond the inline notes below:
-  # - SQLite, no barcode scanner/encryption/consume scripts: those v3 changes don't apply.
+  # - SQLite, no encryption/consume scripts: those v3 changes don't apply. Barcodes do: the
+  #   `CONSUMER_BARCODE_SCANNER` setting goes, and the engine moves from pyzbar (v2 default) to
+  #   zxing-cpp: check a document split by a PATCHT page after the upgrade.
+  # - The scheduler's ExecStartPre runs `migrate` then the full Tantivy reindex, under systemd's
+  #   default 90 s start timeout: past it, the reindex is killed and restarted from scratch. Raise
+  #   `systemd.services.paperless-scheduler.serviceConfig.TimeoutStartSec` for the upgrade.
   # - OIDC (Authelia): v3 may fail the callback with `invalid_client` unless the provider sets
   #   `token_auth_method`; already set to client_secret_basic in paperless-env.
   # - The Swift Paperless app logs in through OIDC from v3 (https://swift-paperless.app/oidc/):

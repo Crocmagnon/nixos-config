@@ -8,7 +8,7 @@
     # Épinglé sur une révision de nixos-unstable (3.9.0) pour ne pas suivre nixpkgs-unstable, dont
     # la mise à jour déplace aussi d'autres paquets. Monter la révision à la main.
     # TODO(26.11): 26.11 a bookorbit 3.9.0, module et paquet identiques à cette révision. Retirer
-    # cette entrée, et dans bookorbit.nix l'import du module, `package` et `pkgsBookorbit` : sinon
+    # cette entrée, et dans bookorbit.nix l'import du module, `package`, `pkgsBookorbit` et l'argument `inputs` : sinon
     # l'évaluation échoue (option `services.bookorbit.enable` déclarée deux fois).
     nixpkgs-bookorbit.url = "github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea";
     home-manager = {
