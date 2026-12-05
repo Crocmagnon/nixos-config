@@ -261,7 +261,8 @@ in
           }
           {
             # Serveur de dev du bureau, sous un nom à nous (sdev.g4b.ovh, terraform-ovh), port fixe ;
-            # localhost:8743 pour un tunnel SSH (ssh -L 8743:…) vers ce serveur.
+            # localhost:21761 pour un tunnel SSH (ssh -L 21761:127.0.0.1:21761), même port des deux côtés :
+            # 8743 est pris sur le poste par sa propre vue web.
             client_id = "claude-chef-ui-bureau";
             client_name = "claude-chef-ui (bureau)";
             public = true;
@@ -269,7 +270,7 @@ in
             consent_mode = "implicit";
             redirect_uris = [
               "https://sdev.g4b.ovh:21761/auth/callback"
-              "https://localhost:8743/auth/callback"
+              "https://localhost:21761/auth/callback"
             ];
             scopes = [
               "openid"
