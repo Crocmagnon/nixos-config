@@ -67,11 +67,11 @@
         "nixpkgs-pw": "nixpkgs-pw"
       },
       "locked": {
-        "lastModified": 1795127942,
-        "narHash": "sha256-F6IGuz/2EHmqHtsaUJS2MboChCdr/997PrzcMHCHWtA=",
+        "lastModified": 1796503924,
+        "narHash": "sha256-TuCJSCT9KSJ0gqmcJPmXdDVkZ8A76ST8jUeekUx01nY=",
         "ref": "refs/heads/main",
-        "rev": "6a763ff3efaae247985865e7a558a50261a10de6",
-        "revCount": 91,
+        "rev": "a468cfd77c0b9f69b8d927116e13292f565db845",
+        "revCount": 93,
         "type": "git",
         "url": "https://github.com/Crocmagnon/downloader-go"
       },
