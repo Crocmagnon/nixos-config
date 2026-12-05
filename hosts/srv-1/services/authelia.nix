@@ -4,7 +4,8 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet). Derrière le portail (`import sso`) : stirling,
+# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
+#   claude-chef-ui-* (vue web de claude-chef-ui, hors srv-1, un client public par machine). Derrière le portail (`import sso`) : stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
 #   puis déployer : Authelia redémarre seul (restartTriggers ci-dessous).
@@ -111,6 +112,17 @@ in
         # Clients OIDC (Readeck, Miniflux, Paperless) : ouverts au groupe famille (Claire). Readeck et
         # Miniflux lui créent un compte à sa première connexion. Le portail exige group:admins.
         authorization_policies = {
+          # claude-chef-ui : la vue web montre les sessions Claude Code et leurs transcripts.
+          # two_factor : une passkey seule n'est qu'un facteur, Authelia demande aussi le mot de passe.
+          admins_seulement = {
+            default_policy = "deny";
+            rules = [
+              {
+                policy = "two_factor";
+                subject = [ "group:admins" ];
+              }
+            ];
+          };
           admins_et_famille = {
             default_policy = "deny";
             rules = [
@@ -207,6 +219,66 @@ in
             require_pkce = true;
             pkce_challenge_method = "S256";
             token_endpoint_auth_method = "client_secret_post";
+          }
+          {
+            # Vue web de claude-chef-ui (desktop-gab), hors srv-1 : https://localhost:8743 et
+            # `tailscale serve`. Client public : sans secret, PKCE obligatoire. Plan :
+            # Crocmagnon/claude-chef-ui, docs/plans/2026-12-05-authelia-oidc.md.
+            client_id = "claude-chef-ui-desktop-gab";
+            client_name = "claude-chef-ui (desktop-gab)";
+            public = true;
+            authorization_policy = "admins_seulement";
+            consent_mode = "implicit";
+            redirect_uris = [
+              "https://localhost:8743/auth/callback"
+              "https://desktop-gab.taila7a600.ts.net/auth/callback"
+            ];
+            scopes = [
+              "openid"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "none";
+          }
+          {
+            client_id = "claude-chef-ui-framework-gab";
+            client_name = "claude-chef-ui (framework-gab)";
+            public = true;
+            authorization_policy = "admins_seulement";
+            consent_mode = "implicit";
+            redirect_uris = [
+              "https://localhost:8743/auth/callback"
+              "https://framework-gab.taila7a600.ts.net/auth/callback"
+            ];
+            scopes = [
+              "openid"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "none";
+          }
+          {
+            # Serveur de dev du bureau, sous un nom à nous (sdev.g4b.ovh, terraform-ovh), port fixe ;
+            # localhost:21761 pour un tunnel SSH (ssh -L 21761:127.0.0.1:21761), même port des deux côtés :
+            # 8743 est pris sur le poste par sa propre vue web.
+            client_id = "claude-chef-ui-bureau";
+            client_name = "claude-chef-ui (bureau)";
+            public = true;
+            authorization_policy = "admins_seulement";
+            consent_mode = "implicit";
+            redirect_uris = [
+              "https://sdev.g4b.ovh:21761/auth/callback"
+              "https://localhost:21761/auth/callback"
+            ];
+            scopes = [
+              "openid"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "none";
           }
         ];
       };
