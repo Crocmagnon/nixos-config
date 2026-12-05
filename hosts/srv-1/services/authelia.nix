@@ -113,11 +113,12 @@ in
         # Miniflux lui créent un compte à sa première connexion. Le portail exige group:admins.
         authorization_policies = {
           # claude-chef-ui : la vue web montre les sessions Claude Code et leurs transcripts.
+          # two_factor : une passkey seule n'est qu'un facteur, Authelia demande aussi le mot de passe.
           admins_seulement = {
             default_policy = "deny";
             rules = [
               {
-                policy = "one_factor";
+                policy = "two_factor";
                 subject = [ "group:admins" ];
               }
             ];
