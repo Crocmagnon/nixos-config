@@ -260,13 +260,17 @@ in
             token_endpoint_auth_method = "none";
           }
           {
-            # Serveur de dev du bureau, sous un nom à nous (sdev.g4b.ovh, terraform-ovh), port fixe.
+            # Serveur de dev du bureau, sous un nom à nous (sdev.g4b.ovh, terraform-ovh), port fixe ;
+            # localhost:8743 pour un tunnel SSH (ssh -L 8743:…) vers ce serveur.
             client_id = "claude-chef-ui-bureau";
             client_name = "claude-chef-ui (bureau)";
             public = true;
             authorization_policy = "admins_seulement";
             consent_mode = "implicit";
-            redirect_uris = [ "https://sdev.g4b.ovh:21761/auth/callback" ];
+            redirect_uris = [
+              "https://sdev.g4b.ovh:21761/auth/callback"
+              "https://localhost:8743/auth/callback"
+            ];
             scopes = [
               "openid"
               "profile"
