@@ -7,22 +7,7 @@ let
   };
 in
 {
-  # TODO(26.11): checked 2026-12-04: 26.11 has the same versions as unstable for btop, prek, gh,
-  # mise, readeck and fresh-editor, all in cache.nixos.org (fresh-editor without the oniguruma
-  # workaround below): drop them. Only claude-code is ahead on unstable; keep it if wanted.
-  inherit (unstable)
-    btop
-    claude-code
-    prek
-    gh
-    mise
-    readeck # 0.23 : connexion OIDC (Authelia)
-    ;
-
-  # The unstable package sets RUSTONIG_SYSTEM_LIBONIG (link the system
-  # oniguruma) but does not provide oniguruma itself, so onig_sys cannot
-  # find it with pkg-config.
-  fresh-editor = unstable.fresh-editor.overrideAttrs (old: {
-    buildInputs = (old.buildInputs or [ ]) ++ [ unstable.oniguruma ];
-  });
+  # claude-code follows unstable to get releases sooner (same version as 26.11 on 2026-12-11);
+  # btop, prek, gh, mise, readeck and fresh-editor are the same in 26.11 and no longer listed.
+  inherit (unstable) claude-code;
 }

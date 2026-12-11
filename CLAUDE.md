@@ -57,8 +57,8 @@ a recipient of the srv-1 store. The SSH keys stay recipients as a fallback
 ## NixOS Release Upgrades
 
 What to change or check when moving to the next NixOS release is left in comments next to the
-affected config, flagged `TODO(<release>)`, e.g. `TODO(26.11)`. Before the upgrade,
-`git grep 'TODO(26.11)'` lists them; resolve each and remove its flag. Notes found while
+affected config, flagged `TODO(<release>)`, e.g. `TODO(27.05)`. Before the upgrade,
+`git grep 'TODO(27.05)'` lists them; resolve each and remove its flag. Notes found while
 reviewing release notes go there too, not in a separate checklist.
 
 ## Merging Changes
@@ -161,7 +161,7 @@ disko for disk management, agenix for secrets). The former desktops
 - helix needs `editor.true-color = true`: `COLORTERM` is not forwarded over SSH and the `xterm-256color` terminfo does not advertise RGB, so on srv-1 helix silently rejected every Catppuccin theme and fell back to its default one.
 - helix's theme name is the constant `catppuccin`; `~/.config/helix/themes/catppuccin.toml` only holds an `inherits` line and is **not** managed by home-manager (a `home.activation` seeds it). `SIGUSR1` makes helix re-read `config.toml` and re-apply the theme *named* there, discarding any runtime `:theme`, which is why the indirection lives in the file rather than the name.
 - `calme-{latte,mocha}` (`modules/home/shared/helix-themes/`) are installed but **not** the default — the `theme-auto.nix` hook points at `catppuccin-*`; reach them with `:theme calme-latte`. They are catppuccin reorganised along <https://tonsky.me/blog/syntax-highlighting/>: only strings, constants, comments and the keyword that *introduces* a definition get a colour, everything else falls back to the text colour. They `inherits` the `catppuccin-*` themes — which must therefore stay installed — and override nothing but the syntax section, so UI chrome, markdown markup and diff colours are still catppuccin's. Helix exposes no `@function.definition` capture (no query has one), so a theme cannot tell a definition from a call: `keyword.function` (`fn`, `def`, `lambda`, `func`, closures included) is what marks a definition instead. `class`, `trait`, `impl` and go's `type` sit in the catch-all `@keyword` alongside `pub`/`global`/`as` and are out of reach without patching the queries. In latte the comment background carries the signal rather than the foreground (catppuccin's `yellow` on a pale yellow background would sit at ~2:1 contrast), which also means `cursorline` is hidden on comment lines.
-- `overlays/unstable-packages.nix` replaces a fixed list of packages (btop, esphome, gh, mise…) by their nixpkgs-unstable version, under their usual `pkgs.<package>` name. To get another one from unstable, add it to that list.
+- `overlays/unstable-packages.nix` replaces a fixed list of packages (only claude-code today) by their nixpkgs-unstable version, under their usual `pkgs.<package>` name. To get another one from unstable, add it to that list.
 - `flake.nix` uses a local `mkHost` helper to factor common modules (`home-manager`, `unstable-packages` overlay). The host only declares its `extraModules` and `extraOverlays`.
 
 ### Caddy Internal Access (srv-1)
