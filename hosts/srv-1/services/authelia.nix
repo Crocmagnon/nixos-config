@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, paperless-app (app Swift, public), reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
+# - Clients OIDC : readeck, miniflux, paperless (web et app Swift, public), reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
 #   claude-chef-ui-* (vue web de claude-chef-ui, hors srv-1, un client public par machine). Derrière le portail (`import sso`) : stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
@@ -168,32 +168,20 @@ in
             token_endpoint_auth_method = "client_secret_basic";
           }
           {
+            # Un seul client pour le web et l'app Swift Paperless (https://swift-paperless.app/oidc/) :
+            # l'app liste tous les providers de l'API headless d'allauth, qui ignore leur réglage
+            # « hidden », donc un second client y laissait un bouton mort. Public parce que l'app ne
+            # peut garder aucun secret ; côté web, allauth envoie alors client_id + PKCE sans secret.
+            # provider_id "authelia" dans PAPERLESS_SOCIALACCOUNT_PROVIDERS (paperless-env).
             client_id = "paperless";
             client_name = "Paperless";
-            client_secret = "$pbkdf2-sha512$310000$njU3whPMnNU4V5UGSSUkLw$gWhmHruh4Ba41pNdRUtYpnAXFB0fswLh9UdYVCkhX/8P3y88Yg3XL4.ec9r9xEErog//yDJrswmRd4kqRnUvJg";
-            authorization_policy = "admins_et_famille";
-            consent_mode = "implicit";
-            # provider_id "authelia" dans PAPERLESS_SOCIALACCOUNT_PROVIDERS (paperless-env).
-            redirect_uris = [ "https://paperless.augendre.info/accounts/oidc/authelia/login/callback/" ];
-            scopes = [
-              "openid"
-              "email"
-              "profile"
-            ];
-            token_endpoint_auth_method = "client_secret_basic";
-          }
-          {
-            # App Swift Paperless (OIDC dès Paperless 3, https://swift-paperless.app/oidc/) : elle exige
-            # un client public (pas de secret dans l'app), PKCE, et ce rappel. Client à part pour que
-            # le client web « paperless » garde son secret. provider_id « authelia-app » dans
-            # PAPERLESS_SOCIALACCOUNT_PROVIDERS (paperless-env) : l'app présente à Paperless le jeton
-            # obtenu auprès d'Authelia, qui en vérifie l'audience (client_id) contre ses providers.
-            client_id = "paperless-app";
-            client_name = "Paperless (app Swift)";
             public = true;
             authorization_policy = "admins_et_famille";
             consent_mode = "implicit";
-            redirect_uris = [ "x-paperless://oidc-callback" ];
+            redirect_uris = [
+              "https://paperless.augendre.info/accounts/oidc/authelia/login/callback/"
+              "x-paperless://oidc-callback"
+            ];
             scopes = [
               "openid"
               "email"
