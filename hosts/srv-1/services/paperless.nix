@@ -28,8 +28,25 @@
   #   PAPERLESS_TRUSTED_PROXIES = "127.0.0.1" (and PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT = 1).
   # - The scheduler's ExecStartPre runs `migrate` then the full Tantivy reindex, under systemd's
   #   default 90 s start timeout: past it, the reindex is killed and restarted from scratch.
-  # TODO(27.05): the upgrade is long done: remove this override.
-  systemd.services.paperless-scheduler.serviceConfig.TimeoutStartSec = "30min";
+
+  # agenix déchiffre paperless-env toujours au même chemin : sans ce hash, un changement du seul
+  # secret (provider OIDC compris) ne redémarre pas les services qui le gardent chargé.
+  # paperless-exporter (minuteur) le relit à chaque passage.
+  systemd.services =
+    let
+      onEnvChange.restartTriggers = [
+        (builtins.hashFile "sha256" config.age.secrets."paperless-env".file)
+      ];
+    in
+    {
+      paperless-web = onEnvChange;
+      paperless-scheduler = onEnvChange // {
+        # Reindex after the v3 upgrade (see above). TODO(27.05): the upgrade is long done: remove.
+        serviceConfig.TimeoutStartSec = "30min";
+      };
+      paperless-consumer = onEnvChange;
+      paperless-task-queue = onEnvChange;
+    };
 
   services.paperless = {
     enable = true;
