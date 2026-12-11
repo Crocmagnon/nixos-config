@@ -7,7 +7,7 @@ let
   };
 in
 {
-  # Only claude-code is ahead on unstable: btop, prek, gh, mise, readeck and fresh-editor have the
-  # same version in 26.11 (checked 2026-12-04).
+  # claude-code follows unstable to get releases sooner (same version as 26.11 on 2026-12-11);
+  # btop, prek, gh, mise, readeck and fresh-editor are the same in 26.11 and no longer listed.
   inherit (unstable) claude-code;
 }

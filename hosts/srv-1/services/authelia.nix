@@ -25,8 +25,7 @@
 #      et le `header_up Authorization` de Transmission (sa demande de mot de passe revient).
 #   5. Retirer les `import sso`, ce fichier (et avec lui le snippet (sso)), son import dans
 #      default.nix, le chemin restic, les secrets authelia-* et caddy-transmission-env
-#      (agenix-rules.nix, default.nix, EnvironmentFile de caddy.nix), la section SSO de CLAUDE.md
-#      et le commentaire OIDC de readeck dans overlays/unstable-packages.nix.
+#      (agenix-rules.nix, default.nix, EnvironmentFile de caddy.nix), la section SSO de CLAUDE.md.
 #   6. Facultatif : rm -rf /var/lib/authelia-main sur srv-1. Rien à faire côté DNS.
 #   Mots de passe locaux oubliés : `readeck user -u <nom> -p <mdp>`, `miniflux -reset-password`,
 #   `paperless-manage changepassword <nom>`.

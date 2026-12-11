@@ -75,7 +75,6 @@
       # Dates printed on many documents but never their issue date: births (Gabriel, Claire,
       # Juliette) and job start dates (OVH, Ax'home).
       PAPERLESS_IGNORE_DATES = "1995-10-24,1995-10-16,2025-08-02,2023-04-03,2026-01-05";
-      PAPERLESS_CONVERT_MEMORY_LIMIT = 32;
       # Connexion OIDC via Authelia (authelia.nix). Le provider, secret compris, est dans paperless-env :
       # PAPERLESS_SOCIALACCOUNT_PROVIDERS='{"openid_connect":{"APPS":[{"provider_id":"authelia",
       #   "name":"Authelia","client_id":"paperless","secret":"…","settings":{"server_url":
