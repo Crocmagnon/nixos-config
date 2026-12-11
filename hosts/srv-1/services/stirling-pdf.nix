@@ -1,11 +1,12 @@
+{ pkgs, ... }:
 {
   services.stirling-pdf = {
     enable = true;
-    # TODO(26.11): stirling-pdf 3 (3.2.2 in 26.11) marks its default build unfree (proprietary
-    # login and extras). allowUnfree lets it evaluate, but Hydra does not build unfree packages:
-    # srv-1 would compile it with gradle. Switch to the MIT build, which is in the cache:
-    # `package = pkgs.stirling-pdf-free;` (make the file a `{ pkgs, ... }:` function). It has no built-in login,
-    # which changes nothing here: login is disabled below and the vhost is behind the Authelia portal.
+    # stirling-pdf 3 marks its default build unfree (proprietary login and extras), which Hydra
+    # does not build: srv-1 would compile it with gradle. The MIT build is in the cache. It has
+    # no built-in login, which changes nothing here: login is disabled below and the vhost is
+    # behind the Authelia portal.
+    package = pkgs.stirling-pdf-free;
     environment = {
       # Spring Boot : SERVER_ADDRESS (SERVER_HOST était ignoré, Stirling écoutait sur tout le tailnet
       # sans passer par le portail).

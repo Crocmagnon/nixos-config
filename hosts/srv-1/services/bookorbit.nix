@@ -1,6 +1,4 @@
 # BookOrbit : magasin de livres, appelé à remplacer calibre-web (source « livres » de reader-hub).
-# Paquet et module pris de l'entrée nixpkgs-bookorbit (nixos-unstable épinglé, cf. flake.nix) :
-# 26.05 n'a ni l'un ni l'autre.
 #
 # - Écoute 127.0.0.1:8030, derrière Caddy sur bookorbit.srv-1.augendre.info, tailnet seulement.
 # - Base PostgreSQL locale créée par le module (seul PostgreSQL de srv-1 : Readeck et Miniflux sont
@@ -19,21 +17,15 @@
 # calibre-web et ses données ont été supprimés le 30/11/2026 (BookOrbit les remplace ; pas d'OPDS).
 {
   config,
-  inputs,
-  pkgs,
   ...
 }:
 let
   port = 8030;
   stateDir = "/var/lib/bookorbit";
-  pkgsBookorbit = inputs.nixpkgs-bookorbit.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 in
 {
-  imports = [ "${inputs.nixpkgs-bookorbit}/nixos/modules/services/web-apps/bookorbit.nix" ];
-
   services.bookorbit = {
     enable = true;
-    package = pkgsBookorbit.bookorbit;
     environment = {
       PORT = port;
       HOST = "127.0.0.1";

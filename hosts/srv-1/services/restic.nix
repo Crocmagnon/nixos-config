@@ -53,6 +53,10 @@ in
         "--group-by host"
         "--keep-within-daily 7d"
         "--keep-within-weekly 1m"
+        # TODO(27.05): once the 26.11 upgrade is validated, remove this line and the `pre-26.11`
+        # tag (`restic-local tag --remove pre-26.11 <id>`): it keeps the pre-upgrade snapshot
+        # beyond the 7-day retention.
+        "--keep-tag pre-26.11"
       ];
       timerConfig = {
         OnCalendar = "02:00";

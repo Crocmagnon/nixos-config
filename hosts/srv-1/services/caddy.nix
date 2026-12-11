@@ -12,7 +12,7 @@ in
     enable = true;
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/ovh@v1.1.0" ];
-      hash = "sha256-VJgAmT1q1wcqt7o7HrK2+ONfZrfI/QW2v3d6ZSMh718=";
+      hash = "sha256-GZtzCrPEXQotiQnlz9peV1QrG7ApUemQRuHvaz5sPhM=";
     };
     email = identity.email;
     logFormat = ''
