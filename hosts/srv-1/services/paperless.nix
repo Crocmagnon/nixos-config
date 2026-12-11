@@ -57,9 +57,12 @@
       PAPERLESS_USE_X_FORWARD_HOST = true;
       PAPERLESS_USE_X_FORWARD_PORT = true;
       PAPERLESS_TIME_ZONE = "Europe/Paris";
-      # French OCR; the date parser follows it. `tesseractLanguages = null` keeps the cached
-      # all-languages tesseract instead of building one for "fra".
+      # French OCR. `tesseractLanguages = null` keeps the cached all-languages tesseract instead
+      # of building one for "fra".
       PAPERLESS_OCR_LANGUAGE = "fra";
+      # The date parser follows the OCR language (fr): set it apart so English dates
+      # ("September 25") are still recognised.
+      PAPERLESS_DATE_PARSER_LANGUAGES = "fr+en";
       PAPERLESS_CONSUMER_ENABLE_BARCODES = true;
       PAPERLESS_CONSUMER_BARCODE_STRING = "PATCHT";
       # A duplicate (same checksum as an existing document, trash included) is refused and, with
