@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
+# - Clients OIDC : readeck, miniflux, paperless, paperless-app (app Swift, public), reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
 #   claude-chef-ui-* (vue web de claude-chef-ui, hors srv-1, un client public par machine). Derrière le portail (`import sso`) : stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
