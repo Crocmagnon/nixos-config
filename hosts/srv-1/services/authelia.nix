@@ -183,6 +183,27 @@ in
             token_endpoint_auth_method = "client_secret_basic";
           }
           {
+            # App Swift Paperless (OIDC dès Paperless 3, https://swift-paperless.app/oidc/) : elle exige
+            # un client public (pas de secret dans l'app), PKCE, et ce rappel. Client à part pour que
+            # le client web « paperless » garde son secret. provider_id « authelia-app » dans
+            # PAPERLESS_SOCIALACCOUNT_PROVIDERS (paperless-env) : l'app présente à Paperless le jeton
+            # obtenu auprès d'Authelia, qui en vérifie l'audience (client_id) contre ses providers.
+            client_id = "paperless-app";
+            client_name = "Paperless (app Swift)";
+            public = true;
+            authorization_policy = "admins_et_famille";
+            consent_mode = "implicit";
+            redirect_uris = [ "x-paperless://oidc-callback" ];
+            scopes = [
+              "openid"
+              "email"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "none";
+          }
+          {
             # UI web de reader-hub (tailnet seulement) ; secret : reader-hub-oidc-client-secret.age.
             # Sa propre liste d'utilisateurs (`login`) est la seconde barrière après la politique.
             client_id = "reader-hub";
