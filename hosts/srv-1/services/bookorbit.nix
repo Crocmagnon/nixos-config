@@ -1,8 +1,8 @@
 # BookOrbit : magasin de livres, appelé à remplacer calibre-web (source « livres » de reader-hub).
 #
 # - Écoute 127.0.0.1:8030, derrière Caddy sur bookorbit.srv-1.augendre.info, tailnet seulement.
-# - Base PostgreSQL locale créée par le module (seul PostgreSQL de srv-1 : Readeck et Miniflux sont
-#   chez OVH, Paperless est en SQLite). Sauvegarde : dump quotidien (postgresqlBackup, 01:15) dans
+# - Base PostgreSQL locale créée par le module (seul PostgreSQL de srv-1 : Readeck, Miniflux et
+#   Paperless sont chez OVH). Sauvegarde : dump quotidien (postgresqlBackup, 01:15) dans
 #   /var/backup/postgresql, que restic emporte avec /var/lib/bookorbit (restic.nix).
 # - Secrets : bookorbit-env.age (JWT_SECRET, SETUP_BOOTSTRAP_TOKEN, BOOK_REQUEST_ENCRYPTION_KEY). Connexion par Authelia (client
 #   OIDC `bookorbit` dans authelia.nix) : le fournisseur se règle dans l'UI d'administration de
