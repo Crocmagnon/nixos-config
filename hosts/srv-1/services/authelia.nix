@@ -18,7 +18,7 @@
 #      readeck-env dans le même déploiement (le secret seul crée un provider incomplet et Readeck
 #      refuse de démarrer). Les comptes restent marqués externes (l'UI refuse d'en changer mot de
 #      passe, username, email) : `readeck user -u <nom> -detach` les libère.
-#      Garder readeck d'unstable : redescendre en 0.22 après les migrations 0.23 n'est pas sûr.
+#      Ne pas redescendre readeck en 0.22 après les migrations 0.23 (pas sûr ; 26.11 a la 0.23.6).
 #   3. paperless.nix : retirer les PAPERLESS_* du SSO et le blocage de /admin/login/, et
 #      PAPERLESS_SOCIALACCOUNT_PROVIDERS de paperless-env (comptes et mots de passe inchangés).
 #   4. servarr.nix : retirer `settings.auth.method = "External"` (le login Forms des *arr revient)
