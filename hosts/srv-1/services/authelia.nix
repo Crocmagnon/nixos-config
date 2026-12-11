@@ -4,7 +4,7 @@
 # - Portail et fournisseur OIDC sur auth.srv-1.augendre.info, public : un enregistrement DNS
 #   explicite prend le pas sur le wildcard *.srv-1 → Tailscale, pour se connecter à Readeck et
 #   Miniflux (publics eux aussi) hors tailnet. Les vhosts `import sso` restent sur le tailnet.
-# - Clients OIDC : readeck, miniflux, paperless, reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
+# - Clients OIDC : readeck, miniflux, paperless, paperless-app (app Swift, public), reader-hub (UI web, sur le tailnet), bookorbit (tailnet),
 #   claude-chef-ui-* (vue web de claude-chef-ui, hors srv-1, un client public par machine). Derrière le portail (`import sso`) : stirling,
 #   prowlarr, radarr, sonarr, transmission.
 # - Ajouter un utilisateur : éditer authelia-users.age (hash : `authelia crypto hash generate argon2`),
@@ -181,6 +181,27 @@ in
               "profile"
             ];
             token_endpoint_auth_method = "client_secret_basic";
+          }
+          {
+            # App Swift Paperless (OIDC dès Paperless 3, https://swift-paperless.app/oidc/) : elle exige
+            # un client public (pas de secret dans l'app), PKCE, et ce rappel. Client à part pour que
+            # le client web « paperless » garde son secret. provider_id « authelia-app » dans
+            # PAPERLESS_SOCIALACCOUNT_PROVIDERS (paperless-env) : l'app présente à Paperless le jeton
+            # obtenu auprès d'Authelia, qui en vérifie l'audience (client_id) contre ses providers.
+            client_id = "paperless-app";
+            client_name = "Paperless (app Swift)";
+            public = true;
+            authorization_policy = "admins_et_famille";
+            consent_mode = "implicit";
+            redirect_uris = [ "x-paperless://oidc-callback" ];
+            scopes = [
+              "openid"
+              "email"
+              "profile"
+            ];
+            require_pkce = true;
+            pkce_challenge_method = "S256";
+            token_endpoint_auth_method = "none";
           }
           {
             # UI web de reader-hub (tailnet seulement) ; secret : reader-hub-oidc-client-secret.age.
