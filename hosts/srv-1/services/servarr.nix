@@ -45,8 +45,8 @@ in
     "d ${mediaDir}/other-photos-videos 0775 ${config.services.jellyfin.user} media - -"
   ];
 
-  # Sonarr runs the v5 pre-release. Database migrations are one-way: going back means restoring
-  # /var/lib/{jellyfin,radarr,sonarr,private/prowlarr} from restic.
+  # Sonarr runs the v5 pre-release. The Jellyfin and *arr database migrations are one-way: going
+  # back means restoring /var/lib/{jellyfin,radarr,sonarr,private/prowlarr} from restic.
   services.jellyfin = {
     enable = true;
     group = "media";
