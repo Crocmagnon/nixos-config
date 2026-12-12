@@ -67,7 +67,7 @@ Every change goes through a pull request, for traceability, but nobody waits for
 re-downloads the whole closure and takes a long time. Once the change builds locally (the srv-1
 dry build), merge it right away with `gh pr merge <N> --squash --admin` (the repository only
 allows squash merges; `--admin` bypasses the required check), then deploy. If it builds locally,
-it builds on GitHub.
+it builds on GitHub. The main session merges, never a subagent it spawned.
 
 ## Automatic Updates
 
