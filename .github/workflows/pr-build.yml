@@ -60,7 +60,7 @@ jobs:
             if [ "${{ steps.head.outcome }}" = success ] && [ "${{ steps.base.outcome }}" != success ]; then
               echo "srv-1 builds, but its base \`${{ github.event.pull_request.base.sha }}\` does not: no diff."
             elif [ "${{ steps.head.outcome }}" = success ]; then
-              nix run --inputs-from . nixpkgs#dix -- --color never old new > dix.txt
+              nix run --inputs-from . nixpkgs#dix -- --color never diff old new > dix.txt
               echo '```'
               # GitHub caps a comment at 65,536 characters.
               head -c 60000 dix.txt
