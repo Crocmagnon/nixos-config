@@ -45,13 +45,8 @@ in
     "d ${mediaDir}/other-photos-videos 0775 ${config.services.jellyfin.user} media - -"
   ];
 
-  # TODO(26.11): Jellyfin 10.11 -> 12.4, Radarr 6 -> 7, Sonarr 4 -> 5 (an upstream pre-release),
-  # Prowlarr 2 -> 3. Every database migration is one-way: back up first (restic), going back means
-  # restoring /var/lib/{jellyfin,radarr,sonarr,private/prowlarr}. Jellyfin 12
-  # (https://jellyfin.org/posts/jellyfin-release-12.0): remove third-party plugins, check no two
-  # usernames differ only by case (the migration fails), rescan the libraries afterwards. Its
-  # network.xml keeps LocalNetworkAddresses and AutoDiscovery (checked in v12.4): the
-  # ExecStartPre below still applies. `External` auth still exists in all three *arr.
+  # Sonarr runs the v5 pre-release. The Jellyfin and *arr database migrations are one-way: going
+  # back means restoring /var/lib/{jellyfin,radarr,sonarr,private/prowlarr} from restic.
   services.jellyfin = {
     enable = true;
     group = "media";
