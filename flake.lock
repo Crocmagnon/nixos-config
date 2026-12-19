@@ -189,11 +189,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797193352,
-        "narHash": "sha256-8iyFacsSj+oA29S1UMVgGXQgw8G24Kb+23ILq0Biyx8=",
+        "lastModified": 1797670832,
+        "narHash": "sha256-ByDldlII9yDwQ97szT1JkEjEEwyYlSgiRFjib4aashA=",
         "owner": "Crocmagnon",
         "repo": "reader-hub",
-        "rev": "5093ff287e09b060935e3a0888183e6f76426ed4",
+        "rev": "37ce901057afbfcb5cd3d692091eb6d91c06a0fd",
         "type": "github"
       },
       "original": {
