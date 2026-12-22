@@ -46,7 +46,8 @@
               # This will be 1 in case of error
               # Healthchecks supports "fail" or 1 for this:
               # https://healthchecks.srv.vtimofeenko.com/docs/signaling_failures/
-              EXIT_CODE=$MONITOR_EXIT_STATUS
+              # Unset when the main process never ran (failed ExecStartPre): that is a failure.
+              EXIT_CODE=''${MONITOR_EXIT_STATUS:-1}
             fi
 
             curl \
