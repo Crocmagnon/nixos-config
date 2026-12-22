@@ -17,6 +17,8 @@
 # calibre-web et ses données ont été supprimés le 30/11/2026 (BookOrbit les remplace ; pas d'OPDS).
 {
   config,
+  lib,
+  pkgs,
   ...
 }:
 let
@@ -56,10 +58,20 @@ in
     };
   };
 
-  # Le chemin du secret ne change pas avec lui : redémarrer quand son contenu change.
-  systemd.services.bookorbit.restartTriggers = [
-    (builtins.hashFile "sha256" config.age.secrets."bookorbit-env".file)
-  ];
+  systemd.services.bookorbit = {
+    # Le chemin du secret ne change pas avec lui : redémarrer quand son contenu change.
+    restartTriggers = [
+      (builtins.hashFile "sha256" config.age.secrets."bookorbit-env".file)
+    ];
+    serviceConfig = {
+      # BookOrbit n'écoute que 10 à 35 s après son lancement (3 min au boot). Sans cette attente,
+      # `after = [ "bookorbit.service" ]` laisse partir reader-hub-poll trop tôt, et il échoue après
+      # chaque sauvegarde restic. Préfixe `-` : une attente trop longue n'arrête pas BookOrbit.
+      ExecStartPost = "-${lib.getExe pkgs.curl} --silent --fail --output /dev/null --max-time 5 --retry 600 --retry-delay 1 --retry-connrefused --retry-max-time 480 http://127.0.0.1:${toString port}/api/v1/health";
+      # Plus que l'attente ci-dessus : au-delà, systemd arrêterait BookOrbit.
+      TimeoutStartSec = "10min";
+    };
+  };
 
   services.postgresqlBackup = {
     enable = true;
