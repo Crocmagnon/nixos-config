@@ -1,6 +1,11 @@
 # Tags unread Readeck bookmarks by theme with Claude, for offline filtering on KoReader.
 # See Crocmagnon/readlist-tagger's docs/superpowers/specs/2026-11-21-readeck-support-design.md.
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   systemd.timers.readeck-tagger = {
     wantedBy = [ "timers.target" ];
@@ -31,6 +36,9 @@
     };
     serviceConfig = {
       Type = "oneshot";
+      # Readeck is "started" a few seconds before it listens (more at boot), so `after` is not
+      # enough. Waiting here and not in readeck.service keeps its restart on failure immediate.
+      ExecStartPre = "${lib.getExe pkgs.curl} --silent --fail --output /dev/null --max-time 5 --retry 300 --retry-delay 1 --retry-connrefused --retry-max-time 300 http://127.0.0.1:8006/api/info";
       ExecStart = "${pkgs.readeck-tagger}/bin/readeck-tagger";
       DynamicUser = true;
       StateDirectory = "readeck-tagger";

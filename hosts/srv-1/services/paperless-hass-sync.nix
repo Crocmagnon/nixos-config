@@ -14,7 +14,12 @@
       "network-online.target"
       "healthchecks@paperless-hass-sync:start.service"
     ];
-    after = [ "network-online.target" ];
+    # hass is reached through Tailscale: at boot, an SSH connection opened before Tailscale is
+    # connected hangs until it times out (2 min). autoconnect is "started" once it is connected.
+    after = [
+      "network-online.target"
+      "tailscaled-autoconnect.service"
+    ];
     onSuccess = [ "healthchecks@paperless-hass-sync:success.service" ];
     onFailure = [ "healthchecks@paperless-hass-sync:failure.service" ];
     path = [ pkgs.openssh ];
