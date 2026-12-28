@@ -10,7 +10,9 @@
   systemd.timers.paperless-autofile = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "*:0/5";
+      # Never at 01:30 or 02:00: the export and restic stop Paperless then (up to 4 min), which
+      # would fail a run in progress. ExecStartPre outlasts the stop for a run that starts during it.
+      OnCalendar = "*:2/5";
       Persistent = true;
     };
   };
