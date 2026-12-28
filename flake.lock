@@ -182,6 +182,26 @@
         "type": "github"
       }
     },
+    "paperless-autofile": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798455419,
+        "narHash": "sha256-L46m7G97bJuwyGxdntWrk7Yb8bfjV8lW+/V4sBXpEA4=",
+        "owner": "Crocmagnon",
+        "repo": "paperless-autofile",
+        "rev": "b77287af546208d37996b86c75b65285a4fb8e33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Crocmagnon",
+        "repo": "paperless-autofile",
+        "type": "github"
+      }
+    },
     "reader-hub": {
       "inputs": {
         "nixpkgs": [
@@ -232,6 +252,7 @@
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "paperless-autofile": "paperless-autofile",
         "reader-hub": "reader-hub",
         "readlist-tagger": "readlist-tagger"
       }
