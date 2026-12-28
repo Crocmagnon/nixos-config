@@ -8,6 +8,7 @@
     ./readeck-tagger.nix
     ./filebeat.nix
     ./paperless.nix
+    ./paperless-autofile.nix
     ./healthchecks.nix
     ./pcloud-sync.nix
     ./servarr.nix

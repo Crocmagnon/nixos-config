@@ -19,6 +19,11 @@ in
   "readeck-tagger-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "s3-restic-srv-1-creds.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "paperless-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Paperless API token for paperless-autofile; raw token, not an env file.
+  "paperless-autofile-token.age".publicKeys = allUsers ++ [ systems.srv-1 ];
+  # Filing rules of paperless-autofile (TOML). They name private correspondents: only copy, never
+  # in clear in this public repository.
+  "paperless-autofile-rules.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "restic-password.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "downloader-creds-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];
   "recettes-cabas-env.age".publicKeys = allUsers ++ [ systems.srv-1 ];

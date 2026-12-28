@@ -27,6 +27,11 @@
       url = "github:Crocmagnon/readlist-tagger";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Classement automatique dans Paperless (hosts/srv-1/services/paperless-autofile.nix).
+    paperless-autofile = {
+      url = "github:Crocmagnon/paperless-autofile";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Synchro des liseuses avec Readeck (hosts/srv-1/services/reader-hub.nix).
     reader-hub = {
       url = "github:Crocmagnon/reader-hub";
@@ -47,6 +52,7 @@
       home-manager,
       downloader,
       readlist-tagger,
+      paperless-autofile,
       reader-hub,
       nix-index-database,
       ...
@@ -84,6 +90,7 @@
           extraOverlays = [
             (import ./overlays/playwright-downloader.nix { inherit downloader; })
             (import ./overlays/readlist-tagger.nix { inherit readlist-tagger; })
+            (import ./overlays/paperless-autofile.nix { inherit paperless-autofile; })
             (import ./overlays/reader-hub.nix { inherit reader-hub; })
           ];
         };
